@@ -1,0 +1,30 @@
+diff --git a/django/db/migrations/serializer.py b/django/db/migrations/serializer.py
+index 38da1e6..a4bd39c 100644
+--- a/django/db/migrations/serializer.py
++++ b/django/db/migrations/serializer.py
+@@ -125,10 +125,21 @@ class EnumSerializer(BaseSerializer):
+     def serialize(self):
+         enum_class = self.value.__class__
+         module = enum_class.__module__
+-        return (
+-            "%s.%s[%r]" % (module, enum_class.__qualname__, self.value.name),
+-            {"import %s" % module},
+-        )
++        path = "%s.%s" % (module, enum_class.__qualname__)
++        imports = {"import %s" % module}
++        name = self.value.name
++        if not isinstance(self.value, enum.Flag) or name in enum_class.__members__:
++            return "%s[%r]" % (path, name), imports
++
++        parts = []
++        remaining = self.value.value
++        for member in enum_class.__members__.values():
++            if member in self.value and member.value & remaining:
++                parts.append("%s[%r]" % (path, member.name))
++                remaining &= ~member.value
++        if remaining or not parts:
++            parts.append("%s(%r)" % (path, remaining))
++        return " | ".join(parts), imports
+ 
+ 
+ class FloatSerializer(BaseSimpleSerializer):

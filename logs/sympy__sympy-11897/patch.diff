@@ -1,0 +1,48 @@
+diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py
+index 1edc712..52932bf 100644
+--- a/sympy/printing/latex.py
++++ b/sympy/printing/latex.py
+@@ -6,7 +6,7 @@
+ 
+ import itertools
+ 
+-from sympy.core import S, Add, Symbol, Mod
++from sympy.core import S, Add, Mul, Pow, Symbol, Mod
+ from sympy.core.function import _coeff_isneg
+ from sympy.core.sympify import SympifyError
+ from sympy.core.alphabets import greeks
+@@ -356,8 +356,23 @@ def _print_Mul(self, expr):
+         else:
+             tex = ""
+ 
+-        from sympy.simplify import fraction
+-        numer, denom = fraction(expr, exact=True)
++        # Like the pretty printer, split off only explicit reciprocal factors.
++        numer, denom = [], []
++        for factor in Mul.make_args(expr):
++            if (factor.is_Pow and factor.is_commutative and
++                    factor.exp.is_Rational and factor.exp.is_negative):
++                if factor.exp is S.NegativeOne:
++                    denom.append(factor.base)
++                else:
++                    denom.append(Pow(factor.base, -factor.exp, evaluate=False))
++            elif factor.is_Rational:
++                n, d = factor.as_numer_denom()
++                numer.append(n)
++                denom.append(d)
++            else:
++                numer.append(factor)
++        numer = Mul(*numer, evaluate=False)
++        denom = Mul(*denom, evaluate=False)
+         separator = self._settings['mul_symbol_latex']
+         numbersep = self._settings['mul_symbol_latex_numbers']
+ 
+@@ -391,8 +406,6 @@ def convert(expr):
+                 return _tex
+ 
+         if denom is S.One:
+-            # use the original expression here, since fraction() may have
+-            # altered it when producing numer and denom
+             tex += convert(expr)
+         else:
+             snumer = convert(numer)

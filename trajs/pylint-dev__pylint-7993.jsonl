@@ -1,0 +1,16 @@
+{"call_id":1,"name":"Read","path":"pylint/reporters/text.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":1,"status":"in_progress"}
+{"call_id":2,"name":"Grep","path":"tests","path_evidence":"nonempty_search_result","sessionUpdate":"tool_call","source_row":2,"status":"in_progress"}
+{"call_id":1,"name":"Read","path":"pylint/reporters/text.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":3,"status":"in_progress"}
+{"call_id":2,"name":"Grep","path":"tests","path_evidence":"nonempty_search_result","sessionUpdate":"tool_call","source_row":4,"status":"in_progress"}
+{"call_id":1,"name":"Read","sessionUpdate":"tool_call_update","source_row":5,"status":"completed"}
+{"call_id":1,"name":"Read","sessionUpdate":"tool_call_update","source_row":6,"status":"completed","summary":{"first_line":1,"last_line":315,"returned_lines":315,"truncated":false}}
+{"call_id":2,"name":"Grep","sessionUpdate":"tool_call_update","source_row":7,"status":"completed"}
+{"call_id":2,"name":"Grep","sessionUpdate":"tool_call_update","source_row":8,"status":"completed","summary":{"returned_entries":40,"truncated":false}}
+{"call_id":3,"limit":40,"name":"Read","offset":84,"path":"tests/reporters/unittest_reporting.py","path_evidence":"search_result_path","sessionUpdate":"tool_call","source_row":9,"status":"in_progress"}
+{"call_id":3,"limit":40,"name":"Read","offset":84,"path":"tests/reporters/unittest_reporting.py","path_evidence":"search_result_path","sessionUpdate":"tool_call","source_row":10,"status":"in_progress"}
+{"call_id":3,"name":"Read","sessionUpdate":"tool_call_update","source_row":11,"status":"completed"}
+{"call_id":3,"name":"Read","sessionUpdate":"tool_call_update","source_row":12,"status":"completed","summary":{"first_line":84,"last_line":123,"returned_lines":40,"truncated":true}}
+{"call_id":4,"name":"MultiEdit","path":"pylint/reporters/text.py","path_evidence":"patch_header","requested_edits":2,"sessionUpdate":"tool_call","source_row":13,"status":"in_progress"}
+{"call_id":4,"name":"MultiEdit","path":"pylint/reporters/text.py","path_evidence":"patch_header","requested_edits":2,"sessionUpdate":"tool_call","source_row":14,"status":"in_progress"}
+{"call_id":4,"name":"MultiEdit","sessionUpdate":"tool_call_update","source_row":15,"status":"completed"}
+{"call_id":4,"name":"MultiEdit","sessionUpdate":"tool_call_update","source_row":16,"status":"completed","summary":{"additions":16,"deletions":7,"hunks":[{"new_lines":0,"new_start":13,"old_lines":1,"old_start":13},{"new_lines":1,"new_start":16,"old_lines":0,"old_start":17},{"new_lines":7,"new_start":177,"old_lines":3,"old_start":177},{"new_lines":1,"new_start":185,"old_lines":1,"old_start":181},{"new_lines":7,"new_start":188,"old_lines":2,"old_start":184}]}}

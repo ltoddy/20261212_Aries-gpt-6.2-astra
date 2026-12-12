@@ -1,0 +1,37 @@
+diff --git a/sympy/printing/str.py b/sympy/printing/str.py
+index c3fdcdd..de39d0c 100644
+--- a/sympy/printing/str.py
++++ b/sympy/printing/str.py
+@@ -250,6 +250,13 @@ def _print_Mul(self, expr):
+ 
+         prec = precedence(expr)
+ 
++        def denominator_factor(x):
++            # These powers print as divisions, so group them after a slash.
++            if (x.is_Pow and x.is_commutative and
++                    (x.exp is S.NegativeOne or -x.exp is S.Half)):
++                return '(%s)' % self._print(x)
++            return self.parenthesize(x, prec, strict=False)
++
+         # Check for unevaluated Mul. In this case we need to make sure the
+         # identities are visible, multiple Rational factors are not combined
+         # etc so we display in a straight-forward form that fully preserves all
+@@ -284,8 +291,7 @@ def _print_Mul(self, expr):
+                 pre = [str(d.pop(0))]
+             else:
+                 pre = []
+-            dfactors = pre + [self.parenthesize(a, prec, strict=False)
+-                for a in d]
++            dfactors = pre + [denominator_factor(a) for a in d]
+ 
+             n = '*'.join(nfactors)
+             d = '*'.join(dfactors)
+@@ -348,7 +354,7 @@ def apow(i):
+         a = a or [S.One]
+ 
+         a_str = [self.parenthesize(x, prec, strict=False) for x in a]
+-        b_str = [self.parenthesize(x, prec, strict=False) for x in b]
++        b_str = [denominator_factor(x) for x in b]
+ 
+         # To parenthesize Pow with exp = -1 and having more than one Symbol
+         for item in pow_paren:

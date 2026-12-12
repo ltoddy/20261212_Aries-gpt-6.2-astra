@@ -1,0 +1,57 @@
+diff --git a/sympy/printing/mathml.py b/sympy/printing/mathml.py
+index 1aa0ee0..d7cfc13 100644
+--- a/sympy/printing/mathml.py
++++ b/sympy/printing/mathml.py
+@@ -64,6 +64,11 @@ def doprint(self, expr):
+         res = xmlbstr.decode()
+         return res
+ 
++    def _print_IndexedBase(self, expr):
++        return self._print(expr.label)
++
++    _print_Idx = _print_IndexedBase
++
+     def apply_patch(self):
+         # Applying the patch of xml.dom.minidom bug
+         # Date: 2011-11-18
+@@ -132,6 +137,7 @@ def mathml_tag(self, e):
+             'Number': 'cn',
+             'int': 'cn',
+             'Pow': 'power',
++            'Indexed': 'selector',
+             'Symbol': 'ci',
+             'MatrixSymbol': 'ci',
+             'RandomSymbol': 'ci',
+@@ -443,6 +449,8 @@ def _print_Function(self, e):
+             x.appendChild(self._print(arg))
+         return x
+ 
++    _print_Indexed = _print_Function
++
+     def _print_Basic(self, e):
+         x = self.dom.createElement(self.mathml_tag(e))
+         for arg in e.args:
+@@ -843,6 +851,23 @@ def translate(s):
+             x.setAttribute('mathvariant', 'bold')
+         return x
+ 
++    def _print_Indexed(self, expr):
++        sub = self.dom.createElement('msub')
++        sub.appendChild(self._print(expr.base))
++        indices = expr.indices
++        if len(indices) == 1:
++            sub.appendChild(self._print(indices[0]))
++        else:
++            row = self.dom.createElement('mrow')
++            for i, index in enumerate(indices):
++                if i:
++                    comma = self.dom.createElement('mo')
++                    comma.appendChild(self.dom.createTextNode(','))
++                    row.appendChild(comma)
++                row.appendChild(self._print(index))
++            sub.appendChild(row)
++        return sub
++
+     def _print_MatrixSymbol(self, sym):
+         return self._print_Symbol(sym, style=self._settings['mat_symbol_style'])
+ 

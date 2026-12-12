@@ -1,0 +1,12 @@
+{"call_id":1,"limit":550,"name":"Read","offset":1170,"path":"seaborn/axisgrid.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":1,"status":"in_progress"}
+{"call_id":1,"limit":550,"name":"Read","offset":1170,"path":"seaborn/axisgrid.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":2,"status":"in_progress"}
+{"call_id":1,"name":"Read","sessionUpdate":"tool_call_update","source_row":3,"status":"completed"}
+{"call_id":1,"name":"Read","sessionUpdate":"tool_call_update","source_row":4,"status":"completed","summary":{"first_line":1170,"last_line":1719,"returned_lines":550,"truncated":true}}
+{"call_id":2,"name":"Grep","path":".","path_evidence":"workspace_root","sessionUpdate":"tool_call","source_row":5,"status":"in_progress"}
+{"call_id":2,"name":"Grep","path":".","path_evidence":"workspace_root","sessionUpdate":"tool_call","source_row":6,"status":"in_progress"}
+{"call_id":2,"name":"Grep","sessionUpdate":"tool_call_update","source_row":7,"status":"completed"}
+{"call_id":2,"name":"Grep","sessionUpdate":"tool_call_update","source_row":8,"status":"completed","summary":{"returned_entries":10,"truncated":false}}
+{"call_id":3,"name":"Edit","path":"seaborn/axisgrid.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":9,"status":"in_progress"}
+{"call_id":3,"name":"Edit","path":"seaborn/axisgrid.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":10,"status":"in_progress"}
+{"call_id":3,"name":"Edit","sessionUpdate":"tool_call_update","source_row":11,"status":"completed"}
+{"call_id":3,"name":"Edit","sessionUpdate":"tool_call_update","source_row":12,"status":"completed","summary":{"additions":3,"deletions":1,"hunks":[{"new_lines":3,"new_start":1474,"old_lines":1,"old_start":1474}]}}

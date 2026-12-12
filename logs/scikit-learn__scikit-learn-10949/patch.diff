@@ -1,0 +1,17 @@
+diff --git a/sklearn/utils/validation.py b/sklearn/utils/validation.py
+index fe1f723..f4c0c63 100644
+--- a/sklearn/utils/validation.py
++++ b/sklearn/utils/validation.py
+@@ -573,6 +573,12 @@ def check_array(array, accept_sparse=False, accept_large_sparse=True,
+                              % (n_features, shape_repr, ensure_min_features,
+                                 context))
+ 
++    if warn_on_dtype and dtype_orig is None:
++        # DataFrames have a dtype per column. Report the first one that changed.
++        dtypes = getattr(array_orig, 'dtypes', None)
++        if hasattr(dtypes, '__iter__'):
++            dtype_orig = next((dt for dt in dtypes if dt != array.dtype), None)
++
+     if warn_on_dtype and dtype_orig is not None and array.dtype != dtype_orig:
+         msg = ("Data with input dtype %s was converted to %s%s."
+                % (dtype_orig, array.dtype, context))

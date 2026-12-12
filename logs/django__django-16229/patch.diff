@@ -1,0 +1,26 @@
+diff --git a/django/forms/boundfield.py b/django/forms/boundfield.py
+index 9f2ae59..78d7379 100644
+--- a/django/forms/boundfield.py
++++ b/django/forms/boundfield.py
+@@ -96,9 +96,20 @@ class BoundField:
+             attrs.setdefault(
+                 "id", self.html_initial_id if only_initial else self.auto_id
+             )
++        if (
++            only_initial
++            and self.form.is_bound
++            and not widget.value_omitted_from_data(
++                self.form.data, self.form.files, self.html_initial_name
++            )
++        ):
++            # Preserve the submitted initial value for change detection on resubmission.
++            value = self.form._widget_data_value(widget, self.html_initial_name)
++        else:
++            value = self.value()
+         return widget.render(
+             name=self.html_initial_name if only_initial else self.html_name,
+-            value=self.value(),
++            value=value,
+             attrs=attrs,
+             renderer=self.form.renderer,
+         )

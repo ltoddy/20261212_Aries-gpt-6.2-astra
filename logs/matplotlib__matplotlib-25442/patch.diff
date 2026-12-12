@@ -1,0 +1,53 @@
+diff --git a/lib/matplotlib/offsetbox.py b/lib/matplotlib/offsetbox.py
+index 77768e7..337343d 100644
+--- a/lib/matplotlib/offsetbox.py
++++ b/lib/matplotlib/offsetbox.py
+@@ -1500,10 +1500,12 @@ class DraggableBase:
+             ref_artist.set_picker(True)
+         self.got_artist = False
+         self._use_blit = use_blit and self.canvas.supports_blit
++        # Keep the registry so we can disconnect after the artist is removed.
++        self._callbacks = self.canvas.callbacks
+         self.cids = [
+-            self.canvas.callbacks._connect_picklable(
++            self._callbacks._connect_picklable(
+                 'pick_event', self.on_pick),
+-            self.canvas.callbacks._connect_picklable(
++            self._callbacks._connect_picklable(
+                 'button_release_event', self.on_release),
+         ]
+ 
+@@ -1536,7 +1538,7 @@ class DraggableBase:
+                 self.ref_artist.draw(
+                     self.ref_artist.figure._get_renderer())
+                 self.canvas.blit()
+-            self._c1 = self.canvas.callbacks._connect_picklable(
++            self._c1 = self._callbacks._connect_picklable(
+                 "motion_notify_event", self.on_motion)
+             self.save_offset()
+ 
+@@ -1544,7 +1546,7 @@ class DraggableBase:
+         if self._check_still_parented() and self.got_artist:
+             self.finalize_offset()
+             self.got_artist = False
+-            self.canvas.mpl_disconnect(self._c1)
++            self._callbacks.disconnect(self._c1)
+ 
+             if self._use_blit:
+                 self.ref_artist.set_animated(False)
+@@ -1559,13 +1561,13 @@ class DraggableBase:
+     def disconnect(self):
+         """Disconnect the callbacks."""
+         for cid in self.cids:
+-            self.canvas.mpl_disconnect(cid)
++            self._callbacks.disconnect(cid)
+         try:
+             c1 = self._c1
+         except AttributeError:
+             pass
+         else:
+-            self.canvas.mpl_disconnect(c1)
++            self._callbacks.disconnect(c1)
+ 
+     def save_offset(self):
+         pass

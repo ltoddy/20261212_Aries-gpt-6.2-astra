@@ -1,0 +1,43 @@
+diff --git a/sympy/utilities/codegen.py b/sympy/utilities/codegen.py
+index f0befb2..1848e4b 100644
+--- a/sympy/utilities/codegen.py
++++ b/sympy/utilities/codegen.py
+@@ -717,16 +717,12 @@ def routine(self, name, expr, argument_sequence=None, global_vars=None):
+         arg_list.extend(output_args)
+ 
+         if argument_sequence is not None:
+-            # if the user has supplied IndexedBase instances, we'll accept that
+-            new_sequence = []
+-            for arg in argument_sequence:
+-                if isinstance(arg, IndexedBase):
+-                    new_sequence.append(arg.label)
+-                else:
+-                    new_sequence.append(arg)
+-            argument_sequence = new_sequence
++            # Use IndexedBase labels for matching, but retain the declared shapes.
++            argument_sequence = list(argument_sequence)
++            arg_names = [arg.label if isinstance(arg, IndexedBase) else arg
++                         for arg in argument_sequence]
+ 
+-            missing = [x for x in arg_list if x.name not in argument_sequence]
++            missing = [x for x in arg_list if x.name not in arg_names]
+             if missing:
+                 msg = "Argument list didn't specify: {0} "
+                 msg = msg.format(", ".join([str(m.name) for m in missing]))
+@@ -735,11 +731,14 @@ def routine(self, name, expr, argument_sequence=None, global_vars=None):
+             # create redundant arguments to produce the requested sequence
+             name_arg_dict = {x.name: x for x in arg_list}
+             new_args = []
+-            for symbol in argument_sequence:
++            for arg, symbol in zip(argument_sequence, arg_names):
+                 try:
+                     new_args.append(name_arg_dict[symbol])
+                 except KeyError:
+-                    new_args.append(InputArgument(symbol))
++                    dims = None
++                    if isinstance(arg, (IndexedBase, MatrixSymbol)) and arg.shape is not None:
++                        dims = [(S.Zero, dim - 1) for dim in arg.shape]
++                    new_args.append(InputArgument(symbol, dimensions=dims))
+             arg_list = new_args
+ 
+         return Routine(name, arg_list, return_val, local_vars, global_vars)

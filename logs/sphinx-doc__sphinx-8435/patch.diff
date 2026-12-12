@@ -1,0 +1,109 @@
+diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py
+index 171a3e7..f0af2d0 100644
+--- a/sphinx/ext/autodoc/__init__.py
++++ b/sphinx/ext/autodoc/__init__.py
+@@ -1681,6 +1681,38 @@ class ExceptionDocumenter(ClassDocumenter):
+         return isinstance(member, type) and issubclass(member, BaseException)
+ 
+ 
++def _get_variable_annotation(documenter: Documenter) -> Optional[str]:
++    """Get the type to display for a module variable or class attribute."""
++    aliases = documenter.config.autodoc_type_aliases
++    parent = documenter.parent
++    try:
++        localns = None
++        if aliases:
++            localns = dict(vars(parent)) if inspect.isclass(parent) else {}
++            # Keep alias targets as type names rather than evaluating them as forward refs.
++            localns.update({name: TypeVar(target) for name, target in aliases.items()})
++        annotations = get_type_hints(parent, localns=localns)
++    except NameError:
++        # Failed to evaluate ForwardRef (maybe TYPE_CHECKING)
++        annotations = safe_getattr(parent, '__annotations__', {})
++    except (TypeError, KeyError, AttributeError):
++        # Not an annotatable object, a broken class (#8084), or Python 3.5.2.
++        annotations = {}
++
++    name = documenter.objpath[-1]
++    if name in annotations:
++        annotation = annotations[name]
++        if not isinstance(annotation, str):
++            return stringify_typehint(annotation)
++        annotation = stringify_typehint(annotation)
++    else:
++        key = ('.'.join(documenter.objpath[:-1]), name)
++        if not documenter.analyzer or key not in documenter.analyzer.annotations:
++            return None
++        annotation = documenter.analyzer.annotations[key]
++    return aliases.get(annotation, annotation)
++
++
+ class DataDocumenter(ModuleLevelDocumenter):
+     """
+     Specialized Documenter subclass for data items.
+@@ -1700,29 +1732,9 @@ class DataDocumenter(ModuleLevelDocumenter):
+         super().add_directive_header(sig)
+         sourcename = self.get_sourcename()
+         if not self.options.annotation:
+-            # obtain annotation for this data
+-            try:
+-                annotations = get_type_hints(self.parent)
+-            except NameError:
+-                # Failed to evaluate ForwardRef (maybe TYPE_CHECKING)
+-                annotations = safe_getattr(self.parent, '__annotations__', {})
+-            except TypeError:
+-                annotations = {}
+-            except KeyError:
+-                # a broken class found (refs: https://github.com/sphinx-doc/sphinx/issues/8084)
+-                annotations = {}
+-            except AttributeError:
+-                # AttributeError is raised on 3.5.2 (fixed by 3.5.3)
+-                annotations = {}
+-
+-            if self.objpath[-1] in annotations:
+-                objrepr = stringify_typehint(annotations.get(self.objpath[-1]))
+-                self.add_line('   :type: ' + objrepr, sourcename)
+-            else:
+-                key = ('.'.join(self.objpath[:-1]), self.objpath[-1])
+-                if self.analyzer and key in self.analyzer.annotations:
+-                    self.add_line('   :type: ' + self.analyzer.annotations[key],
+-                                  sourcename)
++            annotation = _get_variable_annotation(self)
++            if annotation is not None:
++                self.add_line('   :type: ' + annotation, sourcename)
+ 
+             try:
+                 if self.object is UNINITIALIZED_ATTR:
+@@ -2091,29 +2103,9 @@ class AttributeDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter):
+         super().add_directive_header(sig)
+         sourcename = self.get_sourcename()
+         if not self.options.annotation:
+-            # obtain type annotation for this attribute
+-            try:
+-                annotations = get_type_hints(self.parent)
+-            except NameError:
+-                # Failed to evaluate ForwardRef (maybe TYPE_CHECKING)
+-                annotations = safe_getattr(self.parent, '__annotations__', {})
+-            except TypeError:
+-                annotations = {}
+-            except KeyError:
+-                # a broken class found (refs: https://github.com/sphinx-doc/sphinx/issues/8084)
+-                annotations = {}
+-            except AttributeError:
+-                # AttributeError is raised on 3.5.2 (fixed by 3.5.3)
+-                annotations = {}
+-
+-            if self.objpath[-1] in annotations:
+-                objrepr = stringify_typehint(annotations.get(self.objpath[-1]))
+-                self.add_line('   :type: ' + objrepr, sourcename)
+-            else:
+-                key = ('.'.join(self.objpath[:-1]), self.objpath[-1])
+-                if self.analyzer and key in self.analyzer.annotations:
+-                    self.add_line('   :type: ' + self.analyzer.annotations[key],
+-                                  sourcename)
++            annotation = _get_variable_annotation(self)
++            if annotation is not None:
++                self.add_line('   :type: ' + annotation, sourcename)
+ 
+             # data descriptors do not have useful values
+             if not self._datadescriptor:

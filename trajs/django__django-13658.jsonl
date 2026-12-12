@@ -1,0 +1,8 @@
+{"call_id":1,"limit":260,"name":"Read","offset":190,"path":"django/core/management/__init__.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":1,"status":"in_progress"}
+{"call_id":1,"limit":260,"name":"Read","offset":190,"path":"django/core/management/__init__.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":2,"status":"in_progress"}
+{"call_id":1,"name":"Read","sessionUpdate":"tool_call_update","source_row":3,"status":"completed"}
+{"call_id":1,"name":"Read","sessionUpdate":"tool_call_update","source_row":4,"status":"completed","summary":{"first_line":190,"last_line":414,"returned_lines":225,"truncated":false}}
+{"call_id":2,"name":"Edit","path":"django/core/management/__init__.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":5,"status":"in_progress"}
+{"call_id":2,"name":"Edit","path":"django/core/management/__init__.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":6,"status":"in_progress"}
+{"call_id":2,"name":"Edit","sessionUpdate":"tool_call_update","source_row":7,"status":"completed"}
+{"call_id":2,"name":"Edit","sessionUpdate":"tool_call_update","source_row":8,"status":"completed","summary":{"additions":6,"deletions":1,"hunks":[{"new_lines":6,"new_start":346,"old_lines":1,"old_start":346}]}}

@@ -1,0 +1,63 @@
+diff --git a/django/conf/global_settings.py b/django/conf/global_settings.py
+index acee988..bdeec80 100644
+--- a/django/conf/global_settings.py
++++ b/django/conf/global_settings.py
+@@ -304,7 +304,7 @@ FILE_UPLOAD_TEMP_DIR = None
+ 
+ # The numeric mode to set newly-uploaded files to. The value should be a mode
+ # you'd pass directly to os.chmod; see https://docs.python.org/library/os.html#files-and-directories.
+-FILE_UPLOAD_PERMISSIONS = None
++FILE_UPLOAD_PERMISSIONS = 0o644
+ 
+ # The numeric mode to assign to newly-created directories, when uploading files.
+ # The value should be a mode as you'd pass to os.chmod;
+diff --git a/docs/howto/deployment/checklist.txt b/docs/howto/deployment/checklist.txt
+index c31bcac..84bb34e 100644
+--- a/docs/howto/deployment/checklist.txt
++++ b/docs/howto/deployment/checklist.txt
+@@ -157,7 +157,7 @@ Now is a good time to check your backup strategy for these files.
+ :setting:`FILE_UPLOAD_PERMISSIONS`
+ ----------------------------------
+ 
+-With the default file upload settings, files smaller than
++If you set :setting:`FILE_UPLOAD_PERMISSIONS` to ``None``, files smaller than
+ :setting:`FILE_UPLOAD_MAX_MEMORY_SIZE` may be stored with a different mode
+ than larger files as described in :setting:`FILE_UPLOAD_PERMISSIONS`.
+ 
+diff --git a/docs/ref/settings.txt b/docs/ref/settings.txt
+index 46e99af..655823d 100644
+--- a/docs/ref/settings.txt
++++ b/docs/ref/settings.txt
+@@ -1484,13 +1484,13 @@ This value mirrors the functionality and caveats of the
+ ``FILE_UPLOAD_PERMISSIONS``
+ ---------------------------
+ 
+-Default: ``None``
++Default: ``0o644``
+ 
+-The numeric mode (i.e. ``0o644``) to set newly uploaded files to. For
++The numeric mode to set newly uploaded files to. For
+ more information about what these modes mean, see the documentation for
+ :func:`os.chmod`.
+ 
+-If this isn't given or is ``None``, you'll get operating-system
++If this is set to ``None``, you'll get operating-system
+ dependent behavior. On most platforms, temporary files will have a mode
+ of ``0o600``, and files saved from memory will be saved using the
+ system's standard umask.
+diff --git a/docs/topics/http/file-uploads.txt b/docs/topics/http/file-uploads.txt
+index 21a6f06..741d93c 100644
+--- a/docs/topics/http/file-uploads.txt
++++ b/docs/topics/http/file-uploads.txt
+@@ -208,6 +208,11 @@ file grow in size as Django streams the data onto disk.
+ These specifics -- 2.5 megabytes; ``/tmp``; etc. -- are simply "reasonable
+ defaults" which can be customized as described in the next section.
+ 
++By default, :class:`~django.core.files.storage.FileSystemStorage` saves both
++kinds of uploads with permissions of ``0o644``. If you set
++:setting:`FILE_UPLOAD_PERMISSIONS` to ``None``, the saved file's permissions
++may depend on whether the upload was held in memory or in a temporary file.
++
+ Changing upload handler behavior
+ --------------------------------
+ 

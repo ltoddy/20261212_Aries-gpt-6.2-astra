@@ -1,0 +1,50 @@
+diff --git a/sympy/printing/pretty/pretty.py b/sympy/printing/pretty/pretty.py
+index 7a3de33..5afd76f 100644
+--- a/sympy/printing/pretty/pretty.py
++++ b/sympy/printing/pretty/pretty.py
+@@ -588,8 +588,6 @@ def adjust(s, wid=None, how='<^>'):
+ 
+         # \sum \sum \sum ...
+         first = True
+-        max_upper = 0
+-        sign_height = 0
+ 
+         for lim in expr.limits:
+             if len(lim) == 3:
+@@ -602,24 +600,19 @@ def adjust(s, wid=None, how='<^>'):
+                 prettyUpper = self._print("")
+                 prettyLower = self._print(lim[0])
+ 
+-            max_upper = max(max_upper, prettyUpper.height())
+-
+             # Create sum sign based on the height of the argument
+             d, h, slines, adjustment = asum(
+                 H, prettyLower.width(), prettyUpper.width(), ascii_mode)
+             prettySign = stringPict('')
+             prettySign = prettyForm(*prettySign.stack(*slines))
+ 
+-            if first:
+-                sign_height = prettySign.height()
+-
+             prettySign = prettyForm(*prettySign.above(prettyUpper))
+             prettySign = prettyForm(*prettySign.below(prettyLower))
+ 
+             if first:
+                 # change F baseline so it centers on the sign
+-                prettyF.baseline -= d - (prettyF.height()//2 -
+-                                         prettyF.baseline) - adjustment
++                baseline_offset = d - (prettyF.height()//2 - prettyF.baseline) - adjustment
++                prettyF.baseline -= baseline_offset
+                 first = False
+ 
+             # put padding to the right
+@@ -629,7 +622,8 @@ def adjust(s, wid=None, how='<^>'):
+             # put the present prettyF to the right
+             prettyF = prettyForm(*prettySign.right(prettyF))
+ 
+-        prettyF.baseline = max_upper + sign_height//2
++        # Align surrounding terms with the summand's original baseline.
++        prettyF.baseline += baseline_offset
+         prettyF.binding = prettyForm.MUL
+         return prettyF
+ 

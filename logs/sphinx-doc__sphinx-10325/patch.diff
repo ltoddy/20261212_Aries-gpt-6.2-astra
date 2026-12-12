@@ -1,0 +1,77 @@
+diff --git a/sphinx/ext/autodoc/__init__.py b/sphinx/ext/autodoc/__init__.py
+index 62631f7..86dc553 100644
+--- a/sphinx/ext/autodoc/__init__.py
++++ b/sphinx/ext/autodoc/__init__.py
+@@ -109,12 +109,13 @@ def exclude_members_option(arg: Any) -> Union[object, Set[str]]:
+     return {x.strip() for x in arg.split(',') if x.strip()}
+ 
+ 
+-def inherited_members_option(arg: Any) -> Union[object, Set[str]]:
+-    """Used to convert the :members: option to auto directives."""
++def inherited_members_option(arg: Any) -> Set[str]:
++    """Used to convert the :inherited-members: option to auto directives."""
+     if arg in (None, True):
+-        return 'object'
+-    else:
+-        return arg
++        return {'object'}
++    elif arg is False:
++        return set()
++    return {x.strip() for x in arg.split(',') if x.strip()}
+ 
+ 
+ def member_order_option(arg: Any) -> Optional[str]:
+@@ -679,18 +680,20 @@ class Documenter:
+         The user can override the skipping decision by connecting to the
+         ``autodoc-skip-member`` event.
+         """
++        # Exclude each named base and its ancestors, not unrelated bases later in the MRO.
++        excluded_bases: Set[type] = set()
++        if self.options.inherited_members and inspect.isclass(self.object):
++            for base in self.object.__mro__[1:]:
++                if base.__name__ in self.options.inherited_members:
++                    excluded_bases.update(base.__mro__)
++
+         def is_filtered_inherited_member(name: str, obj: Any) -> bool:
+-            if inspect.isclass(self.object):
++            if excluded_bases:
+                 for cls in self.object.__mro__:
+-                    if cls.__name__ == self.options.inherited_members and cls != self.object:
+-                        # given member is a member of specified *super class*
+-                        return True
+-                    elif name in cls.__dict__:
+-                        return False
+-                    elif name in self.get_attr(cls, '__annotations__', {}):
+-                        return False
+-                    elif isinstance(obj, ObjectMember) and obj.class_ is cls:
+-                        return False
++                    if (name in cls.__dict__ or
++                            name in self.get_attr(cls, '__annotations__', {}) or
++                            (isinstance(obj, ObjectMember) and obj.class_ is cls)):
++                        return cls in excluded_bases
+ 
+             return False
+ 
+@@ -786,8 +789,7 @@ class Documenter:
+                     else:
+                         keep = False
+                 else:
+-                    if (self.options.members is ALL and
+-                            is_filtered_inherited_member(membername, obj)):
++                    if want_all and is_filtered_inherited_member(membername, obj):
+                         keep = False
+                     else:
+                         # ignore undocumented members if :undoc-members: is not given
+diff --git a/sphinx/ext/autodoc/directive.py b/sphinx/ext/autodoc/directive.py
+index 2eb2553..3380bc9 100644
+--- a/sphinx/ext/autodoc/directive.py
++++ b/sphinx/ext/autodoc/directive.py
+@@ -25,7 +25,7 @@ AUTODOC_DEFAULT_OPTIONS = ['members', 'undoc-members', 'inherited-members',
+                            'imported-members', 'class-doc-from', 'no-value']
+ 
+ AUTODOC_EXTENDABLE_OPTIONS = ['members', 'private-members', 'special-members',
+-                              'exclude-members']
++                              'exclude-members', 'inherited-members']
+ 
+ 
+ class DummyOptionSpec(dict):

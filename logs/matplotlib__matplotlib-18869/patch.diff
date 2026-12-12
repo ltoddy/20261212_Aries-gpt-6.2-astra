@@ -1,0 +1,63 @@
+diff --git a/lib/matplotlib/__init__.py b/lib/matplotlib/__init__.py
+index b657a35..403904c 100644
+--- a/lib/matplotlib/__init__.py
++++ b/lib/matplotlib/__init__.py
+@@ -65,6 +65,10 @@ Modules include:
+ 
+ The base matplotlib namespace includes:
+ 
++    ``version_info`` (also available as ``__version_info__``)
++        A tuple of (major, minor, micro, releaselevel, serial) for version
++        checks such as ``matplotlib.version_info >= (3, 10)``.
++
+     `~matplotlib.rcParams`
+         Default configuration settings; their defaults may be overridden using
+         a :file:`matplotlibrc` file.
+@@ -130,15 +134,34 @@ __bibtex__ = r"""@Article{Hunter:2007,
+ }"""
+ 
+ 
++_VersionInfo = namedtuple(
++    '_VersionInfo', 'major minor micro releaselevel serial')
++
++
++def _parse_to_version_info(version_str):
++    """Convert an SCM version string to a tuple like sys.version_info."""
++    v = parse_version(version_str)
++    if v.pre is not None:
++        level, serial = v.pre
++        level = {'a': 'alpha', 'b': 'beta', 'rc': 'candidate'}[level]
++        return _VersionInfo(v.major, v.minor, v.micro, level, serial)
++    if v.dev is not None:
++        return _VersionInfo(v.major, v.minor, v.micro, 'alpha', 0)
++    if v.post is not None:
++        # SCM uses post releases for development after the tagged release.
++        return _VersionInfo(v.major, v.minor, v.micro + 1, 'alpha', 0)
++    return _VersionInfo(v.major, v.minor, v.micro, 'final', 0)
++
++
+ def __getattr__(name):
+     if name == "__version__":
+-        import setuptools_scm
+         global __version__  # cache it.
+         # Only shell out to a git subprocess if really needed, and not on a
+         # shallow clone, such as those used by CI, as the latter would trigger
+         # a warning from setuptools_scm.
+         root = Path(__file__).resolve().parents[2]
+         if (root / ".git").exists() and not (root / ".git/shallow").exists():
++            import setuptools_scm
+             __version__ = setuptools_scm.get_version(
+                 root=root,
+                 version_scheme="post-release",
+@@ -148,6 +171,11 @@ def __getattr__(name):
+         else:  # Get the version from the _version.py setuptools_scm file.
+             __version__ = _version.version
+         return __version__
++    if name in ("version_info", "__version_info__"):
++        global version_info, __version_info__
++        version_info = __version_info__ = _parse_to_version_info(
++            sys.modules[__name__].__version__)
++        return version_info
+     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+ 
+ 

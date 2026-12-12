@@ -1,0 +1,59 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 9ce46e3..1219b00 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -257,29 +257,37 @@ class Field(RegisterLookupMixin):
+                 )
+             ]
+ 
+-        # Expect [group_name, [value, display]]
++        choice_max_length = 0
+         for choices_group in self.choices:
++            # Special case: choices=['ab']
++            if isinstance(choices_group, str):
++                break
+             try:
+                 group_name, group_choices = choices_group
++                if is_value(group_choices):
++                    # An ungrouped (value, display) pair.
++                    group_choices = ((group_name, group_choices),)
++                for value, human_name in group_choices:
++                    if not is_value(value) or not is_value(human_name):
++                        break
++                    if isinstance(value, str):
++                        choice_max_length = max(choice_max_length, len(value))
++                else:
++                    continue
+             except (TypeError, ValueError):
+                 # Containing non-pairs
+-                break
+-            try:
+-                if not all(
+-                    is_value(value) and is_value(human_name)
+-                    for value, human_name in group_choices
+-                ):
+-                    break
+-            except (TypeError, ValueError):
+-                # No groups, choices in the form [value, display]
+-                value, human_name = group_name, group_choices
+-                if not is_value(value) or not is_value(human_name):
+-                    break
+-
+-            # Special case: choices=['ab']
+-            if isinstance(choices_group, str):
+-                break
++                pass
++            break
+         else:
++            if isinstance(self.max_length, int) and choice_max_length > self.max_length:
++                return [
++                    checks.Error(
++                        "'max_length' is too small to fit the longest value in 'choices' "
++                        "(%d characters)." % choice_max_length,
++                        obj=self,
++                        id='fields.E009',
++                    )
++                ]
+             return []
+ 
+         return [

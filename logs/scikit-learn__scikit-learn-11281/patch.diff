@@ -1,0 +1,79 @@
+diff --git a/doc/modules/clustering.rst b/doc/modules/clustering.rst
+index 21c342d..7803822 100644
+--- a/doc/modules/clustering.rst
++++ b/doc/modules/clustering.rst
+@@ -108,9 +108,11 @@ shape, i.e. a non-flat manifold, and the standard euclidean distance is
+ not the right metric. This case arises in the two top rows of the figure
+ above.
+ 
+-Gaussian mixture models, useful for clustering, are described in
+-:ref:`another chapter of the documentation <mixture>` dedicated to
+-mixture models. KMeans can be seen as a special case of Gaussian mixture
++:ref:`Gaussian mixture models <mixture>` use ``n_components`` to specify the
++number of candidate clusters. Their ``fit_predict`` method returns the most
++probable component for each training sample. For new samples, ``predict``
++returns component labels and ``predict_proba`` returns component probabilities.
++KMeans can be seen as a special case of Gaussian mixture
+ model with equal covariance per component.
+ 
+ .. _k_means:
+diff --git a/sklearn/mixture/base.py b/sklearn/mixture/base.py
+index a9f6674..22314d4 100644
+--- a/sklearn/mixture/base.py
++++ b/sklearn/mixture/base.py
+@@ -239,9 +239,27 @@ class BaseMixture(six.with_metaclass(ABCMeta, DensityMixin, BaseEstimator)):
+ 
+         self._set_parameters(best_params)
+         self.n_iter_ = best_n_iter
++        self.labels_ = self.predict(X)
+ 
+         return self
+ 
++    def fit_predict(self, X, y=None):
++        """Fit the mixture model and return a component label for each sample.
++
++        Parameters
++        ----------
++        X : array-like, shape (n_samples, n_features)
++            Training data.
++
++        y : ignored
++
++        Returns
++        -------
++        labels : array, shape (n_samples,)
++            Index of the most probable component for each sample.
++        """
++        return self.fit(X, y).labels_
++
+     def _e_step(self, X):
+         """E step.
+ 
+diff --git a/sklearn/mixture/bayesian_mixture.py b/sklearn/mixture/bayesian_mixture.py
+index aef6828..51a96b2 100644
+--- a/sklearn/mixture/bayesian_mixture.py
++++ b/sklearn/mixture/bayesian_mixture.py
+@@ -186,6 +186,9 @@ class BayesianGaussianMixture(BaseMixture):
+ 
+     Attributes
+     ----------
++    labels_ : array, shape (n_samples,)
++        Component labels of the training samples.
++
+     weights_ : array-like, shape (n_components,)
+         The weights of each mixture components.
+ 
+diff --git a/sklearn/mixture/gaussian_mixture.py b/sklearn/mixture/gaussian_mixture.py
+index d58a9e3..df15ac2 100644
+--- a/sklearn/mixture/gaussian_mixture.py
++++ b/sklearn/mixture/gaussian_mixture.py
+@@ -522,6 +522,9 @@ class GaussianMixture(BaseMixture):
+ 
+     Attributes
+     ----------
++    labels_ : array, shape (n_samples,)
++        Component labels of the training samples.
++
+     weights_ : array-like, shape (n_components,)
+         The weights of each mixture components.
+ 

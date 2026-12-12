@@ -1,0 +1,16 @@
+diff --git a/lib/matplotlib/artist.py b/lib/matplotlib/artist.py
+index 1f33b9d..1e04a2f 100644
+--- a/lib/matplotlib/artist.py
++++ b/lib/matplotlib/artist.py
+@@ -1301,8 +1301,9 @@ class Artist:
+             n = self.cmap.N
+             if np.ma.getmask(data):
+                 return "[]"
+-            normed = self.norm(data)
+-            if np.isfinite(normed):
++            # BoundaryNorm maps to discrete color indices and has no inverse.
++            if (not isinstance(self.norm, mpl.colors.BoundaryNorm)
++                    and np.isfinite(self.norm(data))):
+                 # Midpoints of neighboring color intervals.
+                 neighbors = self.norm.inverse(
+                     (int(self.norm(data) * n) + np.array([0, 1])) / n)

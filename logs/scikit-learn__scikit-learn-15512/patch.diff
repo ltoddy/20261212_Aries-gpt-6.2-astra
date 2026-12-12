@@ -1,0 +1,46 @@
+diff --git a/sklearn/cluster/_affinity_propagation.py b/sklearn/cluster/_affinity_propagation.py
+index 4806afe..37730e7 100644
+--- a/sklearn/cluster/_affinity_propagation.py
++++ b/sklearn/cluster/_affinity_propagation.py
+@@ -152,6 +152,7 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+ 
+     ind = np.arange(n_samples)
+ 
++    converged = False
+     for it in range(max_iter):
+         # tmp = A + S; compute responsibilities
+         np.add(A, S, tmp)
+@@ -191,9 +192,8 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+ 
+         if it >= convergence_iter:
+             se = np.sum(e, axis=1)
+-            unconverged = (np.sum((se == convergence_iter) + (se == 0))
+-                           != n_samples)
+-            if (not unconverged and (K > 0)) or (it == max_iter):
++            converged = K > 0 and np.all((se == convergence_iter) | (se == 0))
++            if converged:
+                 if verbose:
+                     print("Converged after %d iterations." % it)
+                 break
+@@ -201,10 +201,8 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+         if verbose:
+             print("Did not converge")
+ 
+-    I = np.flatnonzero(E)
+-    K = I.size  # Identify exemplars
+-
+-    if K > 0:
++    if converged:
++        I = np.flatnonzero(E)  # Identify exemplars
+         c = np.argmax(S[:, I], axis=1)
+         c[I] = np.arange(K)  # Identify clusters
+         # Refine the final set of exemplars and clusters and return results
+@@ -223,7 +221,7 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+         warnings.warn("Affinity propagation did not converge, this model "
+                       "will not have any cluster centers.", ConvergenceWarning)
+         labels = np.array([-1] * n_samples)
+-        cluster_centers_indices = []
++        cluster_centers_indices = np.empty(0, dtype=int)
+ 
+     if return_n_iter:
+         return cluster_centers_indices, labels, it + 1

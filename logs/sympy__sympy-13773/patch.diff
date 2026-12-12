@@ -1,0 +1,62 @@
+diff --git a/sympy/matrices/common.py b/sympy/matrices/common.py
+index 379a291..8ca7c78 100644
+--- a/sympy/matrices/common.py
++++ b/sympy/matrices/common.py
+@@ -1973,6 +1973,8 @@ def __div__(self, other):
+ 
+     @call_highest_priority('__rmatmul__')
+     def __matmul__(self, other):
++        if not _is_matrix_operand(other):
++            return NotImplemented
+         return self.__mul__(other)
+ 
+     @call_highest_priority('__rmul__')
+@@ -2068,6 +2070,8 @@ def __radd__(self, other):
+ 
+     @call_highest_priority('__matmul__')
+     def __rmatmul__(self, other):
++        if not _is_matrix_operand(other):
++            return NotImplemented
+         return self.__rmul__(other)
+ 
+     @call_highest_priority('__mul__')
+@@ -2274,6 +2278,11 @@ def _matrixify(mat):
+     return mat
+ 
+ 
++def _is_matrix_operand(mat):
++    mat = _matrixify(mat)
++    return getattr(mat, 'is_Matrix', False) or getattr(mat, 'is_MatrixLike', False)
++
++
+ def a2idx(j, n=None):
+     """Return integer after making positive and validating against n."""
+     if type(j) is not int:
+diff --git a/sympy/matrices/expressions/matexpr.py b/sympy/matrices/expressions/matexpr.py
+index 9262713..99c9aa1 100644
+--- a/sympy/matrices/expressions/matexpr.py
++++ b/sympy/matrices/expressions/matexpr.py
+@@ -110,8 +110,10 @@ def __mul__(self, other):
+         return MatMul(self, other).doit()
+ 
+     @_sympifyit('other', NotImplemented)
+-    @call_highest_priority('__rmul__')
++    @call_highest_priority('__rmatmul__')
+     def __matmul__(self, other):
++        if not getattr(other, 'is_Matrix', False):
++            return NotImplemented
+         return MatMul(self, other).doit()
+ 
+     @_sympifyit('other', NotImplemented)
+@@ -120,8 +122,10 @@ def __rmul__(self, other):
+         return MatMul(other, self).doit()
+ 
+     @_sympifyit('other', NotImplemented)
+-    @call_highest_priority('__mul__')
++    @call_highest_priority('__matmul__')
+     def __rmatmul__(self, other):
++        if not getattr(other, 'is_Matrix', False):
++            return NotImplemented
+         return MatMul(other, self).doit()
+ 
+     @_sympifyit('other', NotImplemented)

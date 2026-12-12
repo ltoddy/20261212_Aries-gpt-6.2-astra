@@ -1,0 +1,37 @@
+diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py
+index 737e16c..f35885c 100644
+--- a/sympy/printing/latex.py
++++ b/sympy/printing/latex.py
+@@ -6,7 +6,7 @@
+ 
+ import itertools
+ 
+-from sympy.core import S, Add, Symbol, Mod
++from sympy.core import S, Add, Mul, Symbol, Mod
+ from sympy.core.function import _coeff_isneg
+ from sympy.core.sympify import SympifyError
+ from sympy.core.alphabets import greeks
+@@ -304,7 +304,9 @@ def _print_Add(self, expr, order=None):
+             terms = list(expr.args)
+         else:
+             terms = self._as_ordered_terms(expr, order=order)
++        return self._print_add_terms(terms)
+ 
++    def _print_add_terms(self, terms):
+         tex = ""
+         for i, term in enumerate(terms):
+             if i == 0:
+@@ -1854,7 +1856,12 @@ def _print_PolynomialRingBase(self, expr):
+ 
+     def _print_Poly(self, poly):
+         cls = poly.__class__.__name__
+-        expr = self._print(poly.as_expr())
++        terms = []
++        for monom, coeff in poly.terms():
++            powers = [gen**exp for gen, exp in zip(poly.gens, monom) if exp]
++            terms.append(Mul(coeff, *powers))
++        expr = (self._print(terms[0]) if len(terms) == 1
++                else self._print_add_terms(terms))
+         gens = list(map(self._print, poly.gens))
+         domain = "domain=%s" % self._print(poly.get_domain())
+ 

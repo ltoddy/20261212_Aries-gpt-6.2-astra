@@ -1,0 +1,16 @@
+diff --git a/seaborn/_core/scales.py b/seaborn/_core/scales.py
+index 6c9ecbc..9dd5dab 100644
+--- a/seaborn/_core/scales.py
++++ b/seaborn/_core/scales.py
+@@ -876,7 +876,10 @@ class PseudoAxis:
+ 
+     def convert_units(self, x):
+         """Return a numeric representation of the input data."""
+-        if np.issubdtype(np.asarray(x).dtype, np.number):
++        x_array = np.asarray(x)
++        if x_array.dtype == bool:
++            return x_array.astype(float)
++        if np.issubdtype(x_array.dtype, np.number):
+             return x
+         elif self.converter is None:
+             return x

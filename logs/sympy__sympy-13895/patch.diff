@@ -1,0 +1,17 @@
+diff --git a/sympy/core/numbers.py b/sympy/core/numbers.py
+index 8c8e2d7..033b78b 100644
+--- a/sympy/core/numbers.py
++++ b/sympy/core/numbers.py
+@@ -2281,7 +2281,11 @@ def _eval_power(self, expt):
+                 if sqr_gcd == 1:
+                     break
+         for k, v in sqr_dict.items():
+-            sqr_int *= k**(v//sqr_gcd)
++            if k == -1 and v != sqr_gcd:
++                # Raising -1 to v//sqr_gcd inside the radical loses its phase.
++                out_rad *= S.NegativeOne**Rational(v, expt.q)
++            else:
++                sqr_int *= k**(v//sqr_gcd)
+         if sqr_int == self and out_int == 1 and out_rad == 1:
+             result = None
+         else:

@@ -1,0 +1,90 @@
+diff --git a/sympy/physics/vector/point.py b/sympy/physics/vector/point.py
+index d4e3cfc..04c6d33 100644
+--- a/sympy/physics/vector/point.py
++++ b/sympy/physics/vector/point.py
+@@ -1,4 +1,8 @@
+ from __future__ import print_function, division
++
++from collections import deque
++from warnings import warn
++
+ from .vector import Vector, _check_vector
+ from .frame import _check_frame
+ 
+@@ -241,12 +245,9 @@ def acc(self, frame):
+         """
+ 
+         _check_frame(frame)
+-        if not (frame in self._acc_dict):
+-            if self._vel_dict[frame] != 0:
+-                return (self._vel_dict[frame]).dt(frame)
+-            else:
+-                return Vector(0)
+-        return self._acc_dict[frame]
++        if frame in self._acc_dict:
++            return self._acc_dict[frame]
++        return self.vel(frame).dt(frame)
+ 
+     def locatenew(self, name, value):
+         """Creates a new point with a position defined from this point.
+@@ -499,6 +500,11 @@ def v2pt_theory(self, otherpoint, outframe, fixedframe):
+     def vel(self, frame):
+         """The velocity Vector of this Point in the ReferenceFrame.
+ 
++        If not explicitly set, the velocity is calculated from the nearest
++        point with a known velocity in this frame by differentiating the
++        relative position. Relative positions alone do not determine a
++        velocity: for a stationary reference point, set its velocity to zero.
++
+         Parameters
+         ==========
+ 
+@@ -518,10 +524,44 @@ def vel(self, frame):
+         """
+ 
+         _check_frame(frame)
+-        if not (frame in self._vel_dict):
+-            raise ValueError('Velocity of point ' + self.name + ' has not been'
+-                             ' defined in ReferenceFrame ' + frame.name)
+-        return self._vel_dict[frame]
++        if frame in self._vel_dict:
++            return self._vel_dict[frame]
++
++        queue = deque([(self, Vector(0))])
++        parents = {self: None}
++        candidates = []
++        loop = False
++        while queue:
++            point, relative_vel = queue.popleft()
++            for neighbor, position in point._pos_dict.items():
++                if neighbor in parents:
++                    if neighbor is not parents[point]:
++                        loop = True
++                    continue
++                try:
++                    delta_vel = position.dt(frame)
++                except ValueError:
++                    # This displacement cannot be differentiated in frame.
++                    continue
++                parents[neighbor] = point
++                entry = (neighbor, relative_vel + delta_vel)
++                if frame in neighbor._vel_dict:
++                    candidates.append(entry)
++                else:
++                    queue.append(entry)
++
++        if loop:
++            warn('Kinematic loops are defined among the positions of points. '
++                 'Different paths may give different velocities.', stacklevel=2)
++        if candidates:
++            point, relative_vel = candidates[0]
++            if len(candidates) > 1:
++                warn('Velocity of %s automatically calculated based on point '
++                     '%s, but other points with known velocities may give a '
++                     'different result.' % (self, point), stacklevel=2)
++            return point._vel_dict[frame] + relative_vel
++        raise ValueError('Velocity of point ' + self.name + ' has not been'
++                         ' defined in ReferenceFrame ' + frame.name)
+ 
+     def partial_velocity(self, frame, *gen_speeds):
+         """Returns the partial velocities of the linear velocity vector of this

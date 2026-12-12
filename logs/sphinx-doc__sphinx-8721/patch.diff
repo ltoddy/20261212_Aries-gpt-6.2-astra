@@ -1,0 +1,51 @@
+diff --git a/sphinx/ext/viewcode.py b/sphinx/ext/viewcode.py
+index a7d52a9..ad90ab6 100644
+--- a/sphinx/ext/viewcode.py
++++ b/sphinx/ext/viewcode.py
+@@ -54,10 +54,6 @@ def doctree_read(app: Sphinx, doctree: Node) -> None:
+     env = app.builder.env
+     if not hasattr(env, '_viewcode_modules'):
+         env._viewcode_modules = {}  # type: ignore
+-    if app.builder.name == "singlehtml":
+-        return
+-    if app.builder.name.startswith("epub") and not env.config.viewcode_enable_epub:
+-        return
+ 
+     def has_tag(modname: str, fullname: str, docname: str, refname: str) -> bool:
+         entry = env._viewcode_modules.get(modname, None)  # type: ignore
+@@ -134,10 +130,18 @@ def env_merge_info(app: Sphinx, env: BuildEnvironment, docnames: Iterable[str],
+     env._viewcode_modules.update(other._viewcode_modules)  # type: ignore
+ 
+ 
++def is_supported_builder(app: Sphinx) -> bool:
++    if app.builder.name.startswith('epub'):
++        return app.config.viewcode_enable_epub
++    return app.builder.format == 'html' and app.builder.name != 'singlehtml'
++
++
+ def missing_reference(app: Sphinx, env: BuildEnvironment, node: Element, contnode: Node
+                       ) -> Optional[Node]:
+     # resolve our "viewcode" reference nodes -- they need special treatment
+     if node['reftype'] == 'viewcode':
++        if not is_supported_builder(app):
++            return nodes.comment()
+         return make_refnode(app.builder, node['refdoc'], node['reftarget'],
+                             node['refid'], contnode)
+ 
+@@ -180,7 +184,7 @@ def should_generate_module_page(app: Sphinx, modname: str) -> bool:
+ 
+ def collect_pages(app: Sphinx) -> Generator[Tuple[str, Dict[str, Any], str], None, None]:
+     env = app.builder.env
+-    if not hasattr(env, '_viewcode_modules'):
++    if not is_supported_builder(app) or not hasattr(env, '_viewcode_modules'):
+         return
+     highlighter = app.builder.highlighter  # type: ignore
+     urito = app.builder.get_relative_uri
+@@ -290,6 +294,6 @@ def setup(app: Sphinx) -> Dict[str, Any]:
+     app.add_event('viewcode-follow-imported')
+     return {
+         'version': sphinx.__display_version__,
+-        'env_version': 1,
++        'env_version': 2,
+         'parallel_read_safe': True
+     }

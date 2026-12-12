@@ -1,0 +1,23 @@
+diff --git a/sympy/core/mul.py b/sympy/core/mul.py
+index 46f310b..91d4791 100644
+--- a/sympy/core/mul.py
++++ b/sympy/core/mul.py
+@@ -1266,15 +1266,13 @@ def _eval_is_integer(self):
+         from sympy import fraction
+         from sympy.core.numbers import Float
+ 
+-        is_rational = self._eval_is_rational()
+-        if is_rational is False:
++        if all(a.is_integer for a in self.args):
++            return True
++        if self._eval_is_rational() is False:
+             return False
+ 
+         # use exact=True to avoid recomputing num or den
+         n, d = fraction(self, exact=True)
+-        if is_rational:
+-            if d is S.One:
+-                return True
+         if d.is_even:
+             if d.is_prime:  # literal or symbolic 2
+                 return n.is_even

@@ -1,0 +1,15 @@
+diff --git a/lib/mpl_toolkits/mplot3d/axes3d.py b/lib/mpl_toolkits/mplot3d/axes3d.py
+index e470295..4acc56b 100644
+--- a/lib/mpl_toolkits/mplot3d/axes3d.py
++++ b/lib/mpl_toolkits/mplot3d/axes3d.py
+@@ -1276,8 +1276,8 @@ class Axes3D(Axes):
+         else:
+             zs = kwargs.pop('zs', 0)
+ 
+-        # Match length
+-        zs = np.broadcast_to(zs, np.shape(xs))
++        # Each line uses one x column, so match its length, not the full shape.
++        zs = np.broadcast_to(np.ravel(zs), len(np.atleast_1d(xs)))
+ 
+         lines = super().plot(xs, ys, *args, **kwargs)
+         for line in lines:

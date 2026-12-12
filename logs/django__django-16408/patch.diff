@@ -1,0 +1,16 @@
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index 7c433b3..9bbfa4f 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -1295,7 +1295,10 @@ class SQLCompiler:
+                         "model": model,
+                         "field": final_field,
+                         "reverse": True,
+-                        "local_setter": partial(local_setter, final_field),
++                        # Only a direct join links the selected object back to the root.
++                        "local_setter": partial(local_setter, final_field)
++                        if len(joins) == 2
++                        else lambda x, y: None,
+                         "remote_setter": partial(remote_setter, name),
+                         "from_parent": from_parent,
+                     }

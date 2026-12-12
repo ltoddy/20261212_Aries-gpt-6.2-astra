@@ -1,0 +1,21 @@
+diff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py
+index c558642..d2e3580 100644
+--- a/lib/matplotlib/figure.py
++++ b/lib/matplotlib/figure.py
+@@ -3019,6 +3019,8 @@ class Figure(FigureBase):
+         # of meaning that a figure can be detached from one canvas, and
+         # re-attached to another.
+         state.pop("canvas")
++        # Keep the DPI independent of the canvas's device pixel ratio.
++        state["_original_dpi"] = self.dpi / self.canvas.device_pixel_ratio
+ 
+         # Set cached renderer to None -- it can't be pickled.
+         state["_cachedRenderer"] = None
+@@ -3044,6 +3046,7 @@ class Figure(FigureBase):
+         self.__dict__ = state
+ 
+         # re-initialise some of the unstored state information
++        self._set_dpi(state.get("_original_dpi", self.dpi), forward=False)
+         FigureCanvasBase(self)  # Set self.canvas.
+ 
+         if restore_to_pylab:

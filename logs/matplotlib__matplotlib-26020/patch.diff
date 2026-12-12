@@ -1,0 +1,28 @@
+diff --git a/lib/mpl_toolkits/axes_grid1/axes_grid.py b/lib/mpl_toolkits/axes_grid1/axes_grid.py
+index 2b1b1d3..7107d3c 100644
+--- a/lib/mpl_toolkits/axes_grid1/axes_grid.py
++++ b/lib/mpl_toolkits/axes_grid1/axes_grid.py
+@@ -7,14 +7,20 @@ from matplotlib import _api, cbook
+ from matplotlib.gridspec import SubplotSpec
+ 
+ from .axes_divider import Size, SubplotDivider, Divider
+-from .mpl_axes import Axes
++from .mpl_axes import Axes, SimpleAxisArtist
+ 
+ 
+ def _tick_only(ax, bottom_on, left_on):
+     bottom_off = not bottom_on
+     left_off = not left_on
+-    ax.axis["bottom"].toggle(ticklabels=bottom_off, label=bottom_off)
+-    ax.axis["left"].toggle(ticklabels=left_off, label=left_off)
++    axis = ax.axis
++    if not hasattr(axis, "__getitem__"):  # Standard Axes.axis is a method.
++        axis = {
++            "bottom": SimpleAxisArtist(ax.xaxis, 1, ax.spines.get("bottom")),
++            "left": SimpleAxisArtist(ax.yaxis, 1, ax.spines.get("left")),
++        }
++    axis["bottom"].toggle(ticklabels=bottom_off, label=bottom_off)
++    axis["left"].toggle(ticklabels=left_off, label=left_off)
+ 
+ 
+ class CbarAxesBase:

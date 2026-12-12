@@ -1,0 +1,57 @@
+diff --git a/sphinx/ext/autosummary/generate.py b/sphinx/ext/autosummary/generate.py
+index a57c73f..a3dab66 100644
+--- a/sphinx/ext/autosummary/generate.py
++++ b/sphinx/ext/autosummary/generate.py
+@@ -18,11 +18,13 @@
+ """
+ 
+ import argparse
++import inspect
+ import locale
+ import os
+ import pkgutil
+ import pydoc
+ import re
++import symtable
+ import sys
+ import warnings
+ from gettext import NullTranslations
+@@ -219,6 +221,29 @@ def generate_autosummary_content(name: str, obj: Any, parent: Any,
+                             public.append(name)
+         return public, items
+ 
++    def get_module_members(module: Any) -> List[str]:
++        members = dir(module)
++        if imported_members:
++            return members
++
++        # Imported data, such as constants, need not have a __module__.
++        try:
++            analyzer = ModuleAnalyzer.for_module(module.__name__)
++            symbols = symtable.symtable(analyzer.code, analyzer.srcname, 'exec')
++            imports = {s.get_name() for s in symbols.get_symbols()
++                       if s.is_imported() and not s.is_assigned()}
++        except (PycodeError, SyntaxError):
++            imports = set()
++
++        for member in members:
++            value = safe_getattr(module, member, None)
++            if inspect.ismodule(value):
++                imports.add(member)
++            elif inspect.isclass(value) or inspect.isroutine(value):
++                if safe_getattr(value, '__module__', None) != module.__name__:
++                    imports.add(member)
++        return [member for member in members if member not in imports]
++
+     def get_module_attrs(members: Any) -> Tuple[List[str], List[str]]:
+         """Find module attributes with docstrings."""
+         attrs, public = [], []
+@@ -246,7 +271,7 @@ def generate_autosummary_content(name: str, obj: Any, parent: Any,
+     ns.update(context)
+ 
+     if doc.objtype == 'module':
+-        ns['members'] = dir(obj)
++        ns['members'] = get_module_members(obj)
+         ns['functions'], ns['all_functions'] = \
+             get_members(obj, {'function'}, imported=imported_members)
+         ns['classes'], ns['all_classes'] = \

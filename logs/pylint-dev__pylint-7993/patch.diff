@@ -1,0 +1,47 @@
+diff --git a/pylint/reporters/text.py b/pylint/reporters/text.py
+index 29bd467..54e34de 100644
+--- a/pylint/reporters/text.py
++++ b/pylint/reporters/text.py
+@@ -11,10 +11,10 @@
+ from __future__ import annotations
+ 
+ import os
+-import re
+ import sys
+ import warnings
+ from dataclasses import asdict, fields
++from string import Formatter
+ from typing import TYPE_CHECKING, Dict, NamedTuple, Optional, TextIO, cast, overload
+ 
+ from pylint.message import Message
+@@ -175,15 +175,24 @@ class TextReporter(BaseReporter):
+         self._template = template
+ 
+         # Check to see if all parameters in the template are attributes of the Message
+-        arguments = re.findall(r"\{(.+?)(:.*)?\}", template)
+-        for argument in arguments:
+-            if argument[0] not in MESSAGE_FIELDS:
++        parts = []
++        for literal, field, format_spec, conversion in Formatter().parse(template):
++            # Keep literal braces escaped for the final formatting in write_message.
++            parts.append(literal.replace("{", "{{").replace("}", "}}"))
++            if field is None:
++                continue
++            if field not in MESSAGE_FIELDS:
+                 warnings.warn(
+-                    f"Don't recognize the argument '{argument[0]}' in the --msg-template. "
++                    f"Don't recognize the argument '{field}' in the --msg-template. "
+                     "Are you sure it is supported on the current version of pylint?"
+                 )
+-                template = re.sub(r"\{" + argument[0] + r"(:.*?)?\}", "", template)
+-        self._fixed_template = template
++                continue
++            if conversion:
++                field += "!" + conversion
++            if format_spec:
++                field += ":" + format_spec
++            parts.append("{" + field + "}")
++        self._fixed_template = "".join(parts)
+ 
+     def write_message(self, msg: Message) -> None:
+         """Convenience method to write a formatted message with class default

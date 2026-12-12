@@ -1,0 +1,15 @@
+diff --git a/lib/matplotlib/colorbar.py b/lib/matplotlib/colorbar.py
+index d3d53e3..64f3f06 100644
+--- a/lib/matplotlib/colorbar.py
++++ b/lib/matplotlib/colorbar.py
+@@ -509,6 +509,10 @@ class Colorbar:
+         self.cmap = mappable.cmap
+         if mappable.norm != self.norm:
+             self.norm = mappable.norm
++            if not self.norm.scaled() and mappable.get_array() is not None:
++                # Don't redraw with only one of the two limits set.
++                with self.norm.callbacks.blocked():
++                    mappable.autoscale_None()
+             self._reset_locator_formatter_scale()
+ 
+         self._draw_all()

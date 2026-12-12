@@ -1,0 +1,17 @@
+diff --git a/sklearn/model_selection/_split.py b/sklearn/model_selection/_split.py
+index c49a3ce..4beebe8 100644
+--- a/sklearn/model_selection/_split.py
++++ b/sklearn/model_selection/_split.py
+@@ -1163,6 +1163,12 @@ class _RepeatedSplits(metaclass=ABCMeta):
+                      **self.cvargs)
+         return cv.get_n_splits(X, y, groups) * self.n_repeats
+ 
++    def __repr__(self):
++        params = ['{}={!r}'.format(k, v) for k, v in self.cvargs.items()]
++        params += ['n_repeats={!r}'.format(self.n_repeats),
++                   'random_state={!r}'.format(self.random_state)]
++        return '{}({})'.format(self.__class__.__name__, ', '.join(params))
++
+ 
+ class RepeatedKFold(_RepeatedSplits):
+     """Repeated K-Fold cross validator.

@@ -1,0 +1,58 @@
+diff --git a/sklearn/neighbors/base.py b/sklearn/neighbors/base.py
+index 3e5e729..b3b0cdf 100644
+--- a/sklearn/neighbors/base.py
++++ b/sklearn/neighbors/base.py
+@@ -8,6 +8,7 @@
+ # License: BSD 3 clause (C) INRIA, University of Amsterdam
+ import warnings
+ from abc import ABCMeta, abstractmethod
++from numbers import Integral
+ 
+ import numpy as np
+ from scipy.sparse import csr_matrix, issparse
+@@ -44,6 +45,14 @@ VALID_METRICS_SPARSE = dict(ball_tree=[],
+                             brute=PAIRWISE_DISTANCE_FUNCTIONS.keys())
+ 
+ 
++def _check_n_neighbors(n_neighbors):
++    if not isinstance(n_neighbors, Integral):
++        raise TypeError("n_neighbors must be an integer; got %r" %
++                        (n_neighbors,))
++    if n_neighbors <= 0:
++        raise ValueError("Expected n_neighbors > 0. Got %d" % n_neighbors)
++
++
+ def _check_weights(weights):
+     """Check to make sure weights are valid"""
+     if weights in (None, 'uniform', 'distance'):
+@@ -156,6 +165,8 @@ class NeighborsBase(six.with_metaclass(ABCMeta, BaseEstimator)):
+ 
+     def _fit(self, X):
+         self._check_algorithm_metric()
++        if self.n_neighbors is not None:
++            _check_n_neighbors(self.n_neighbors)
+         if self.metric_params is None:
+             self.effective_metric_params_ = {}
+         else:
+@@ -252,13 +263,6 @@ class NeighborsBase(six.with_metaclass(ABCMeta, BaseEstimator)):
+             raise ValueError("algorithm = '%s' not recognized"
+                              % self.algorithm)
+ 
+-        if self.n_neighbors is not None:
+-            if self.n_neighbors <= 0:
+-                raise ValueError(
+-                    "Expected n_neighbors > 0. Got %d" %
+-                    self.n_neighbors
+-                )
+-
+         return self
+ 
+     @property
+@@ -327,6 +331,7 @@ class KNeighborsMixin(object):
+ 
+         if n_neighbors is None:
+             n_neighbors = self.n_neighbors
++        _check_n_neighbors(n_neighbors)
+ 
+         if X is not None:
+             query_is_train = False

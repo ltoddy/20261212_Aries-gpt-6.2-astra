@@ -1,0 +1,13 @@
+diff --git a/sphinx/ext/napoleon/docstring.py b/sphinx/ext/napoleon/docstring.py
+index 755088c..8c97061 100644
+--- a/sphinx/ext/napoleon/docstring.py
++++ b/sphinx/ext/napoleon/docstring.py
+@@ -682,6 +682,8 @@ class GoogleDocstring:
+         return self._parse_generic_section(_('Notes'), use_admonition)
+ 
+     def _parse_other_parameters_section(self, section: str) -> List[str]:
++        if self._config.napoleon_use_param:
++            return self._format_docutils_params(self._consume_fields(multiple=True))
+         return self._format_fields(_('Other Parameters'), self._consume_fields())
+ 
+     def _parse_parameters_section(self, section: str) -> List[str]:

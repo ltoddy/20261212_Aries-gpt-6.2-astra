@@ -1,0 +1,44 @@
+diff --git a/django/db/models/query_utils.py b/django/db/models/query_utils.py
+index 78148f7..c668a1d 100644
+--- a/django/db/models/query_utils.py
++++ b/django/db/models/query_utils.py
+@@ -338,12 +338,7 @@ def select_related_descend(field, restricted, requested, select_mask, reverse=Fa
+             return False
+     if not restricted and field.null:
+         return False
+-    if (
+-        restricted
+-        and select_mask
+-        and field.name in requested
+-        and field not in select_mask
+-    ):
++    if restricted and not reverse and select_mask and field not in select_mask:
+         raise FieldError(
+             f"Field {field.model._meta.object_name}.{field.name} cannot be both "
+             "deferred and traversed using select_related at the same time."
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index b28dc92..d78df95 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -1250,7 +1250,7 @@ class SQLCompiler:
+                 if o.field.unique and not o.many_to_many
+             ]
+             for related_field, model in related_fields:
+-                related_select_mask = select_mask.get(related_field) or {}
++                related_select_mask = select_mask.get(related_field.remote_field) or {}
+                 if not select_related_descend(
+                     related_field,
+                     restricted,
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index 781dfd5..7fb98a8 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -765,7 +765,7 @@ class Query(BaseExpression):
+                 if not hasattr(reverse_rel, "field"):
+                     continue
+                 field = reverse_rel.field
+-                field_select_mask = select_mask.setdefault(field, {})
++                field_select_mask = select_mask.setdefault(reverse_rel, {})
+             related_model = field.model._meta.concrete_model
+             self._get_defer_select_mask(
+                 related_model._meta, field_mask, field_select_mask

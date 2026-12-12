@@ -1,0 +1,42 @@
+diff --git a/django/db/migrations/serializer.py b/django/db/migrations/serializer.py
+index 7d22695..5fd6844 100644
+--- a/django/db/migrations/serializer.py
++++ b/django/db/migrations/serializer.py
+@@ -74,9 +74,8 @@ class DecimalSerializer(BaseSerializer):
+ 
+ 
+ class DeconstructableSerializer(BaseSerializer):
+-    @staticmethod
+-    def serialize_deconstructed(path, args, kwargs):
+-        name, imports = DeconstructableSerializer._serialize_path(path)
++    def serialize_deconstructed(self, path, args, kwargs):
++        name, imports = self._serialize_path(path)
+         strings = []
+         for arg in args:
+             arg_string, arg_imports = serializer_factory(arg).serialize()
+@@ -88,9 +87,13 @@ class DeconstructableSerializer(BaseSerializer):
+             strings.append("%s=%s" % (kw, arg_string))
+         return "%s(%s)" % (name, ", ".join(strings)), imports
+ 
+-    @staticmethod
+-    def _serialize_path(path):
+-        module, name = path.rsplit(".", 1)
++    def _serialize_path(self, path):
++        cls = type(self.value)
++        if path == '%s.%s' % (cls.__module__, cls.__qualname__):
++            module, name = cls.__module__, cls.__qualname__
++        else:
++            # deconstruct() may specify an alternative import path.
++            module, name = path.rsplit(".", 1)
+         if module == "django.db.models":
+             imports = {"from django.db import models"}
+             name = "models.%s" % name
+@@ -269,7 +272,7 @@ class TypeSerializer(BaseSerializer):
+             if module == builtins.__name__:
+                 return self.value.__name__, set()
+             else:
+-                return "%s.%s" % (module, self.value.__name__), {"import %s" % module}
++                return "%s.%s" % (module, self.value.__qualname__), {"import %s" % module}
+ 
+ 
+ class UUIDSerializer(BaseSerializer):

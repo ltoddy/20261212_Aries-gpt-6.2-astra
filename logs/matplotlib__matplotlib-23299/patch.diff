@@ -1,0 +1,21 @@
+diff --git a/lib/matplotlib/__init__.py b/lib/matplotlib/__init__.py
+index c268a56..8c95380 100644
+--- a/lib/matplotlib/__init__.py
++++ b/lib/matplotlib/__init__.py
+@@ -1059,6 +1059,8 @@ def rc_context(rc=None, fname=None):
+     """
+     Return a context manager for temporarily changing rcParams.
+ 
++    The backend is not reset by the context manager.
++
+     Parameters
+     ----------
+     rc : dict
+@@ -1088,6 +1090,7 @@ def rc_context(rc=None, fname=None):
+ 
+     """
+     orig = rcParams.copy()
++    dict.pop(orig, "backend", None)  # Keep any backend selected in the context.
+     try:
+         if fname:
+             rc_file(fname)

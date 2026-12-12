@@ -1,0 +1,38 @@
+diff --git a/django/views/debug.py b/django/views/debug.py
+index e6b7d4d..d4d5075 100644
+--- a/django/views/debug.py
++++ b/django/views/debug.py
+@@ -82,18 +82,24 @@ class SafeExceptionReporterFilter:
+ 
+     def cleanse_setting(self, key, value):
+         """
+-        Cleanse an individual setting key/value of sensitive content. If the
+-        value is a dictionary, recursively cleanse the keys in that dictionary.
++        Cleanse an individual setting key/value of sensitive content, recursing
++        into dictionaries, lists, and tuples.
+         """
+         try:
+-            if self.hidden_settings.search(key):
+-                cleansed = self.cleansed_substitute
+-            elif isinstance(value, dict):
+-                cleansed = {k: self.cleanse_setting(k, v) for k, v in value.items()}
+-            else:
+-                cleansed = value
++            is_sensitive = self.hidden_settings.search(key)
+         except TypeError:
+-            # If the key isn't regex-able, just return as-is.
++            # A non-string key may still have sensitive values nested under it.
++            is_sensitive = False
++
++        if is_sensitive:
++            cleansed = self.cleansed_substitute
++        elif isinstance(value, dict):
++            cleansed = {k: self.cleanse_setting(k, v) for k, v in value.items()}
++        elif isinstance(value, list):
++            cleansed = [self.cleanse_setting(key, v) for v in value]
++        elif isinstance(value, tuple):
++            cleansed = tuple(self.cleanse_setting(key, v) for v in value)
++        else:
+             cleansed = value
+ 
+         if callable(cleansed):

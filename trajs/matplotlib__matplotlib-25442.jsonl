@@ -1,0 +1,16 @@
+{"call_id":1,"name":"Glob","path":".","path_evidence":"workspace_root","sessionUpdate":"tool_call","source_row":1,"status":"in_progress"}
+{"call_id":1,"name":"Glob","path":".","path_evidence":"workspace_root","sessionUpdate":"tool_call","source_row":2,"status":"in_progress"}
+{"call_id":1,"name":"Glob","sessionUpdate":"tool_call_update","source_row":3,"status":"completed"}
+{"call_id":1,"name":"Glob","sessionUpdate":"tool_call_update","source_row":4,"status":"completed","summary":{"returned_entries":1,"truncated":false}}
+{"call_id":2,"limit":235,"name":"Read","offset":1430,"path":"lib/matplotlib/offsetbox.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":5,"status":"in_progress"}
+{"call_id":2,"limit":235,"name":"Read","offset":1430,"path":"lib/matplotlib/offsetbox.py","path_evidence":"patch_header","sessionUpdate":"tool_call","source_row":6,"status":"in_progress"}
+{"call_id":2,"name":"Read","sessionUpdate":"tool_call_update","source_row":7,"status":"completed"}
+{"call_id":2,"name":"Read","sessionUpdate":"tool_call_update","source_row":8,"status":"completed","summary":{"first_line":1430,"last_line":1617,"returned_lines":188,"truncated":false}}
+{"call_id":3,"name":"Grep","path":"lib/matplotlib/backend_bases.py","path_evidence":"nonempty_search_result","sessionUpdate":"tool_call","source_row":9,"status":"in_progress"}
+{"call_id":3,"name":"Grep","path":"lib/matplotlib/backend_bases.py","path_evidence":"nonempty_search_result","sessionUpdate":"tool_call","source_row":10,"status":"in_progress"}
+{"call_id":3,"name":"Grep","sessionUpdate":"tool_call_update","source_row":11,"status":"completed"}
+{"call_id":3,"name":"Grep","sessionUpdate":"tool_call_update","source_row":12,"status":"completed","summary":{"returned_entries":29,"truncated":false}}
+{"call_id":4,"name":"MultiEdit","path":"lib/matplotlib/offsetbox.py","path_evidence":"patch_header","requested_edits":6,"sessionUpdate":"tool_call","source_row":13,"status":"in_progress"}
+{"call_id":4,"name":"MultiEdit","path":"lib/matplotlib/offsetbox.py","path_evidence":"patch_header","requested_edits":6,"sessionUpdate":"tool_call","source_row":14,"status":"in_progress"}
+{"call_id":4,"name":"MultiEdit","sessionUpdate":"tool_call_update","source_row":15,"status":"completed"}
+{"call_id":4,"name":"MultiEdit","sessionUpdate":"tool_call_update","source_row":16,"status":"completed","summary":{"additions":8,"deletions":6,"hunks":[{"new_lines":2,"new_start":1502,"old_lines":0,"old_start":1502},{"new_lines":1,"new_start":1505,"old_lines":1,"old_start":1503},{"new_lines":1,"new_start":1507,"old_lines":1,"old_start":1505},{"new_lines":1,"new_start":1540,"old_lines":1,"old_start":1538},{"new_lines":1,"new_start":1548,"old_lines":1,"old_start":1546},{"new_lines":1,"new_start":1563,"old_lines":1,"old_start":1561},{"new_lines":1,"new_start":1569,"old_lines":1,"old_start":1567}]}}

@@ -1,0 +1,15 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index d17232e..59a1a6b 100644
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -953,6 +953,10 @@ class RenameIndex(IndexOperation):
+                         ", ".join(columns),
+                     )
+                 )
++            # Reversing an unnamed index rename leaves the new name in place.
++            convert_name = schema_editor.connection.introspection.identifier_converter
++            if matching_index_name[0] == convert_name(self.new_name):
++                return
+             old_index = models.Index(
+                 fields=self.old_fields,
+                 name=matching_index_name[0],

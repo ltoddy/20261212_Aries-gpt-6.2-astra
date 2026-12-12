@@ -1,0 +1,28 @@
+diff --git a/sympy/core/exprtools.py b/sympy/core/exprtools.py
+index 57fad70..4facf12 100644
+--- a/sympy/core/exprtools.py
++++ b/sympy/core/exprtools.py
+@@ -447,17 +447,14 @@ def as_expr(self):  # Factors
+ 
+         args = []
+         for factor, exp in self.factors.items():
+-            if exp != 1:
++            if exp == 1:
++                args.append(factor)
++            elif isinstance(exp, (int, Integer)):
+                 b, e = factor.as_base_exp()
+-                if isinstance(exp, int):
+-                    e = _keep_coeff(Integer(exp), e)
+-                elif isinstance(exp, Rational):
+-                    e = _keep_coeff(exp, e)
+-                else:
+-                    e *= exp
+-                args.append(b**e)
++                args.append(b**_keep_coeff(Integer(exp), e))
+             else:
+-                args.append(factor)
++                # Let Pow decide whether nested powers can be combined.
++                args.append(factor**exp)
+         return Mul(*args)
+ 
+     def mul(self, other):  # Factors

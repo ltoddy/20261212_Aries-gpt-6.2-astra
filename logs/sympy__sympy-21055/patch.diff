@@ -1,0 +1,31 @@
+diff --git a/sympy/assumptions/refine.py b/sympy/assumptions/refine.py
+index e1f9719..5e0ece4 100644
+--- a/sympy/assumptions/refine.py
++++ b/sympy/assumptions/refine.py
+@@ -206,6 +206,18 @@ def refine_Pow(expr, assumptions):
+                     return expr
+ 
+ 
++def refine_arg(expr, assumptions):
++    """Refine the complex argument when the sign of its input is known."""
++    arg = expr.args[0]
++    if ask(Q.positive(arg), assumptions):
++        return S.Zero
++    if ask(Q.negative(arg), assumptions):
++        return S.Pi
++    if ask(Q.zero(arg), assumptions):
++        return S.NaN
++    return expr
++
++
+ def refine_atan2(expr, assumptions):
+     """
+     Handler for the atan2 function.
+@@ -376,6 +388,7 @@ def refine_matrixelement(expr, assumptions):
+ handlers_dict = {
+     'Abs': refine_abs,
+     'Pow': refine_Pow,
++    'arg': refine_arg,
+     'atan2': refine_atan2,
+     're': refine_re,
+     'im': refine_im,

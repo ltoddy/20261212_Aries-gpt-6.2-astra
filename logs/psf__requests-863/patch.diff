@@ -1,0 +1,19 @@
+diff --git a/requests/models.py b/requests/models.py
+index d845637..b70591a 100644
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -461,9 +461,12 @@ class Request(object):
+         return ''.join(url)
+ 
+     def register_hook(self, event, hook):
+-        """Properly register a hook."""
++        """Register a single hook or a list of hooks for an event."""
+ 
+-        self.hooks[event].append(hook)
++        if isinstance(hook, list):
++            self.hooks[event].extend(hook)
++        else:
++            self.hooks[event].append(hook)
+ 
+     def deregister_hook(self, event, hook):
+         """Deregister a previously registered hook.

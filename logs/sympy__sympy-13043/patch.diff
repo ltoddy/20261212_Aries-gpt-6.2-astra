@@ -1,0 +1,57 @@
+diff --git a/sympy/integrals/intpoly.py b/sympy/integrals/intpoly.py
+index fc72bd2..f958c5d 100644
+--- a/sympy/integrals/intpoly.py
++++ b/sympy/integrals/intpoly.py
+@@ -546,7 +546,8 @@ def decompose(expr, separate=False):
+ 
+     Optional Parameters :
+ 
+-    separate : If True then simply return a list of the constituent monomials
++    separate : If True, return the constituent monomials in a list sorted by
++               SymPy's structural comparison.
+                If not then break up the polynomial into constituent homogeneous
+                polynomials.
+     Examples
+@@ -559,6 +560,11 @@ def decompose(expr, separate=False):
+     [x, y, x**2, y**5, x*y, x**3*y**2]
+     """
+     expr = S(expr)
++    if separate:
++        if isinstance(expr, Expr) and expr.is_Add and not expr.is_number:
++            return sorted(expr.args, key=cmp_to_key(Expr.compare))
++        return [expr]
++
+     poly_dict = {}
+ 
+     if isinstance(expr, Expr) and not expr.is_number:
+@@ -568,15 +574,12 @@ def decompose(expr, separate=False):
+             symbols = expr.atoms(Symbol)
+             degrees = [(sum(degree_list(monom, *symbols)), monom)
+                        for monom in expr.args]
+-            if separate:
+-                return [monom[1] for monom in degrees]
+-            else:
+-                for monom in degrees:
+-                    degree, term = monom
+-                    if poly_dict.get(degree):
+-                        poly_dict[degree] += term
+-                    else:
+-                        poly_dict[degree] = term
++            for monom in degrees:
++                degree, term = monom
++                if poly_dict.get(degree):
++                    poly_dict[degree] += term
++                else:
++                    poly_dict[degree] = term
+         elif expr.is_Pow:
+             _, degree = expr.args
+             poly_dict[degree] = expr
+@@ -592,8 +595,6 @@ def decompose(expr, separate=False):
+     else:
+         poly_dict[0] = expr
+ 
+-    if separate:
+-        return list(poly_dict.values())
+     return poly_dict
+ 
+ 

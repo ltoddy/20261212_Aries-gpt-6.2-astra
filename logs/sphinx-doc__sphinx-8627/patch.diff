@@ -1,0 +1,30 @@
+diff --git a/sphinx/util/typing.py b/sphinx/util/typing.py
+index 2d4f67b..99db54e 100644
+--- a/sphinx/util/typing.py
++++ b/sphinx/util/typing.py
+@@ -8,6 +8,7 @@
+     :license: BSD, see LICENSE for details.
+ """
+ 
++import struct
+ import sys
+ import typing
+ from typing import Any, Callable, Dict, Generator, List, Optional, Tuple, TypeVar, Union
+@@ -96,6 +97,8 @@ def restify(cls: Optional["Type"]) -> str:
+         return '...'
+     elif inspect.isNewType(cls):
+         return ':class:`%s`' % cls.__name__
++    elif cls is struct.Struct:
++        return ':class:`struct.Struct`'
+     elif cls.__module__ in ('__builtin__', 'builtins'):
+         return ':class:`%s`' % cls.__name__
+     else:
+@@ -300,6 +303,8 @@ def stringify(annotation: Any) -> str:
+         return repr(annotation)
+     elif annotation is NoneType:
+         return 'None'
++    elif annotation is struct.Struct:
++        return 'struct.Struct'
+     elif (getattr(annotation, '__module__', None) == 'builtins' and
+           hasattr(annotation, '__qualname__')):
+         return annotation.__qualname__

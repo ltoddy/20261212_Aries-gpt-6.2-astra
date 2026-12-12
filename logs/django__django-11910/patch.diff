@@ -1,0 +1,15 @@
+diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py
+index 1c40161..e578147 100644
+--- a/django/db/migrations/autodetector.py
++++ b/django/db/migrations/autodetector.py
+@@ -924,7 +924,9 @@ class MigrationAutodetector:
+                     new_field.remote_field.model = old_field.remote_field.model
+                 # Handle ForeignKey which can only have a single to_field.
+                 remote_field_name = getattr(new_field.remote_field, 'field_name', None)
+-                if remote_field_name:
++                # ForeignKey.deconstruct() omits to_field for the primary key,
++                # so its name doesn't need to be adjusted for comparison.
++                if remote_field_name and remote_field_name != new_field.remote_field.model._meta.pk.name:
+                     to_field_rename_key = rename_key + (remote_field_name,)
+                     if to_field_rename_key in self.renamed_fields:
+                         new_field.remote_field.field_name = old_field.remote_field.field_name

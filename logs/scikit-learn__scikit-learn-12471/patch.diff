@@ -1,0 +1,23 @@
+diff --git a/sklearn/preprocessing/_encoders.py b/sklearn/preprocessing/_encoders.py
+index 1e05aba..836ce71 100644
+--- a/sklearn/preprocessing/_encoders.py
++++ b/sklearn/preprocessing/_encoders.py
+@@ -106,14 +106,12 @@ class _BaseEncoder(BaseEstimator, TransformerMixin):
+                            " during transform".format(diff, i))
+                     raise ValueError(msg)
+                 else:
+-                    # Set the problematic rows to an acceptable value and
+-                    # continue `The rows are marked `X_mask` and will be
+-                    # removed later.
++                    # Unknown values are masked out of the output, so only
++                    # the known values need to be encoded.
+                     X_mask[:, i] = valid_mask
+-                    Xi = Xi.copy()
+-                    Xi[~valid_mask] = self.categories_[i][0]
++                    Xi = Xi[valid_mask]
+             _, encoded = _encode(Xi, self.categories_[i], encode=True)
+-            X_int[:, i] = encoded
++            X_int[valid_mask, i] = encoded
+ 
+         return X_int, X_mask
+ 

@@ -1,0 +1,39 @@
+diff --git a/sympy/physics/units/prefixes.py b/sympy/physics/units/prefixes.py
+index ca6a642..86be684 100644
+--- a/sympy/physics/units/prefixes.py
++++ b/sympy/physics/units/prefixes.py
+@@ -80,21 +80,25 @@ def __repr__(self):
+ 
+     def __mul__(self, other):
+         from sympy.physics.units import Quantity
+-        if not isinstance(other, (Quantity, Prefix)):
+-            return super().__mul__(other)
+-
+-        fact = self.scale_factor * other.scale_factor
+-
+-        if fact == 1:
+-            return 1
+-        elif isinstance(other, Prefix):
++        if isinstance(other, Quantity):
++            return self.scale_factor * other
++        if isinstance(other, Prefix):
+             # simplify prefix
++            fact = self.scale_factor * other.scale_factor
++            if fact == 1:
++                return 1
+             for p in PREFIXES:
+                 if PREFIXES[p].scale_factor == fact:
+                     return PREFIXES[p]
+             return fact
+ 
+-        return self.scale_factor * other
++        return super().__mul__(other)
++
++    def __rmul__(self, other):
++        from sympy.physics.units import Quantity
++        if isinstance(other, Quantity):
++            return self * other
++        return super().__rmul__(other)
+ 
+     def __truediv__(self, other):
+         if not hasattr(other, "scale_factor"):

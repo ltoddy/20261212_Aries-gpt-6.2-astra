@@ -1,0 +1,50 @@
+diff --git a/django/utils/html.py b/django/utils/html.py
+index d0bc97b..001d7c4 100644
+--- a/django/utils/html.py
++++ b/django/utils/html.py
+@@ -59,15 +59,17 @@ _json_script_escapes = {
+ }
+ 
+ 
+-def json_script(value, element_id=None):
++def json_script(value, element_id=None, encoder=None):
+     """
+     Escape all the HTML/XML special characters with their unicode escapes, so
+     value is safe to be output anywhere except for inside a tag attribute. Wrap
+     the escaped JSON in a script tag.
+     """
+-    from django.core.serializers.json import DjangoJSONEncoder
++    if encoder is None:
++        from django.core.serializers.json import DjangoJSONEncoder
+ 
+-    json_str = json.dumps(value, cls=DjangoJSONEncoder).translate(_json_script_escapes)
++        encoder = DjangoJSONEncoder
++    json_str = json.dumps(value, cls=encoder).translate(_json_script_escapes)
+     if element_id:
+         template = '<script id="{}" type="application/json">{}</script>'
+         args = (element_id, mark_safe(json_str))
+diff --git a/docs/ref/utils.txt b/docs/ref/utils.txt
+index 7712015..db03810 100644
+--- a/docs/ref/utils.txt
++++ b/docs/ref/utils.txt
+@@ -655,6 +655,20 @@ escaping HTML.
+             ((u.first_name, u.last_name) for u in users)
+         )
+ 
++.. function:: json_script(value, element_id=None, encoder=None)
++
++    Serializes ``value`` as JSON and wraps it in a ``<script>`` element of type
++    ``application/json``, with an optional HTML ID given by ``element_id``.
++    Like the :tfilter:`json_script` template filter, it escapes ``<``, ``>``,
++    and ``&`` in the JSON so it can be safely embedded in HTML.
++
++    Pass a custom :class:`json.JSONEncoder` subclass as ``encoder`` to override
++    the default :class:`~django.core.serializers.json.DjangoJSONEncoder`.
++
++    .. versionchanged:: 4.2
++
++        The ``encoder`` argument was added.
++
+ .. function:: strip_tags(value)
+ 
+     Tries to remove anything that looks like an HTML tag from the string, that

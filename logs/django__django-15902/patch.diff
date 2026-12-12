@@ -1,0 +1,18 @@
+diff --git a/django/forms/formsets.py b/django/forms/formsets.py
+index 3adbc69..8c21fdc 100644
+--- a/django/forms/formsets.py
++++ b/django/forms/formsets.py
+@@ -40,6 +40,13 @@ class ManagementForm(Form):
+     MIN_NUM_FORMS = IntegerField(required=False, widget=HiddenInput)
+     MAX_NUM_FORMS = IntegerField(required=False, widget=HiddenInput)
+ 
++    @property
++    def template_name(self):
++        template = super().template_name
++        if template == "django/forms/default.html":
++            return self.template_name_table
++        return template
++
+     def clean(self):
+         cleaned_data = super().clean()
+         # When the management form is invalid, we don't know how many forms

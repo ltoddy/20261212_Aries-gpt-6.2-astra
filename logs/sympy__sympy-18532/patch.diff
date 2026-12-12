@@ -1,0 +1,57 @@
+diff --git a/sympy/core/basic.py b/sympy/core/basic.py
+index 6866648..886d5f3 100644
+--- a/sympy/core/basic.py
++++ b/sympy/core/basic.py
+@@ -434,9 +434,8 @@ def _repr_latex_(self):
+     def atoms(self, *types):
+         """Returns the atoms that form the current object.
+ 
+-        By default, only objects that are truly atomic and can't
+-        be divided into smaller pieces are returned: symbols, numbers,
+-        and number symbols like I and pi. It is possible to request
++        By default, only objects with empty ``.args`` are returned, such as
++        symbols, numbers, and number symbols like I and pi. It is possible to request
+         atoms of any type, however, as demonstrated below.
+ 
+         Examples
+@@ -500,16 +499,12 @@ def atoms(self, *types):
+         {I*pi, 2*sin(y + I*pi)}
+ 
+         """
++        nodes = preorder_traversal(self)
+         if types:
+             types = tuple(
+                 [t if isinstance(t, type) else type(t) for t in types])
+-        else:
+-            types = (Atom,)
+-        result = set()
+-        for expr in preorder_traversal(self):
+-            if isinstance(expr, types):
+-                result.add(expr)
+-        return result
++            return {node for node in nodes if isinstance(node, types)}
++        return {node for node in nodes if isinstance(node, Basic) and not node.args}
+ 
+     @property
+     def free_symbols(self):
+diff --git a/sympy/matrices/common.py b/sympy/matrices/common.py
+index 5b3c244..0bd177a 100644
+--- a/sympy/matrices/common.py
++++ b/sympy/matrices/common.py
+@@ -13,7 +13,6 @@
+ 
+ from sympy.assumptions.refine import refine
+ from sympy.core import SympifyError, Add
+-from sympy.core.basic import Atom
+ from sympy.core.compatibility import (
+     Iterable, as_int, is_sequence, reduce)
+ from sympy.core.decorators import call_highest_priority
+@@ -1173,8 +1172,6 @@ def atoms(self, *types):
+         """
+ 
+         types = tuple(t if isinstance(t, type) else type(t) for t in types)
+-        if not types:
+-            types = (Atom,)
+         return self._eval_atoms(*types)
+ 
+     @property

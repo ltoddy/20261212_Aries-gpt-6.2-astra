@@ -1,0 +1,19 @@
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index 8837881..d9ae760 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -2084,9 +2084,12 @@ class Query(BaseExpression):
+         if defer:
+             # Add to existing deferred names.
+             self.deferred_loading = existing.union(field_names), True
+-        else:
++        elif existing:
+             # Remove names from the set of any existing "immediate load" names.
+-            self.deferred_loading = existing.difference(field_names), False
++            remaining = existing.difference(field_names)
++            # An empty set would load all fields. Keep the mandatory primary key
++            # when the last immediate field is deferred.
++            self.deferred_loading = remaining or {self.get_meta().pk.name}, False
+ 
+     def add_immediate_loading(self, field_names):
+         """
